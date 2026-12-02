@@ -1,58 +1,169 @@
-# HELIX — Phase 1 starter
+# HELIX — Your Personal AI Assistant
 
-Local-first personal AI assistant using Ollama, FastAPI and SQLite.
+**Building a self-hosted, local-first personal AI assistant from scratch.**
 
-## Requirements
-- Windows 11
-- Python 3.11+
-- Ollama for Windows
-- A local Ollama model (the default configuration is `llama3.2:latest`)
+HELIX is an open-source personal AI assistant designed to run locally on your computer. The goal is to build an assistant that can understand conversations, remember useful information, manage tasks, perform searches, send reminders, and eventually connect with services such as WhatsApp, Gmail, and Google Calendar.
 
-## 1. Check Ollama
-Open PowerShell:
-```powershell
-ollama --version
-ollama list
+The project is being developed step by step, with each milestone documented publicly.
+
+## 🚀 Project Goals
+
+The long-term vision for HELIX includes:
+
+- **Local AI:** Run language models locally using Ollama.
+- **Memory:** Store and retrieve useful information from previous conversations.
+- **Tasks:** Create, manage, and track personal tasks.
+- **Reminders:** Schedule reminders and notifications.
+- **Search:** Retrieve useful information when needed.
+- **Voice:** Interact with HELIX using voice.
+- **WhatsApp:** Explore personal WhatsApp integration.
+- **Gmail:** Connect and manage email through authorized access.
+- **Calendar:** Integrate with Google Calendar.
+
+These are development goals, not all currently implemented features.
+
+## 🛠️ Current Tech Stack
+
+| Component | Technology |
+|---|---|
+| Backend | Python |
+| API Framework | FastAPI |
+| Local AI Runtime | Ollama |
+| Initial AI Model | Llama 3.2 |
+| Database | SQLite |
+| Frontend | HTML, CSS, JavaScript |
+| Server | Uvicorn |
+
+## ✅ Current Progress
+
+### Phase 1 — Local AI Foundation
+
+- [x] Set up the local development environment.
+- [x] Install and configure Ollama.
+- [x] Run the Llama 3.2 model locally.
+- [x] Create the FastAPI backend.
+- [x] Set up SQLite storage.
+- [x] Build the initial chat interface.
+- [x] Connect the backend to Ollama.
+- [x] Implement basic conversation history.
+- [x] Implement manually saved memories.
+- [ ] Complete end-to-end HELIX testing.
+- [ ] Improve error handling and documentation.
+
+*Progress will be updated as development continues.*
+
+## 📁 Project Structure
+
+```text
+HELIX/
+│
+├── app.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── README.md
+│
+├── static/
+│   └── index.html
+│
+└── helix.db          # Generated locally at runtime
 ```
-If `llama3.2:latest` is not listed:
-```powershell
-ollama pull llama3.2:latest
-```
-If you prefer a smaller download, use `ollama pull llama3.2:1b` and change `OLLAMA_MODEL` in `app.py` to `llama3.2:1b`.
 
-## 2. Set up Python
-From this folder:
+The database and virtual environment are created locally and should not be committed to GitHub.
+
+## 💻 Getting Started
+
+### Prerequisites
+
+- Windows 10/11
+- Python 3.12 or compatible version
+- Ollama installed
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/YOUR-USERNAME/HELIX.git
+cd HELIX
+```
+
+### 2. Create a virtual environment
+
+```bash
+py -3.12 -m venv .venv
+```
+
+### 3. Activate the environment
+
 ```powershell
-py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+```
+
+### 4. Install dependencies
+
+```bash
 pip install -r requirements.txt
 ```
-If PowerShell blocks activation, run this once in the current terminal:
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
+
+### 5. Download the AI model
+
+```bash
+ollama pull llama3.2:latest
 ```
 
-## 3. Run HELIX
-Make sure Ollama is running (the Windows app normally runs in the background), then:
-```powershell
+Make sure the Ollama application is running.
+
+### 6. Start HELIX
+
+```bash
 python app.py
 ```
-Open http://127.0.0.1:8000
 
-## 4. Useful checks
-- Backend health: http://127.0.0.1:8000/api/health
-- API docs: http://127.0.0.1:8000/docs
-- Ollama local API: http://127.0.0.1:11434
+Open the application in your browser:
 
-## Data and privacy
-- Chat history and manually saved memories are stored in `helix.db` in this project folder.
-- The app binds to `127.0.0.1`, so it is not exposed to your local network by default.
-- This starter sends prompts to your local Ollama server only. Do not expose the API publicly without authentication and security hardening.
-- Phase 1 memory is manually saved memory plus persistent chat history. Automatic memory extraction and semantic retrieval are planned for a later phase.
+http://127.0.0.1:8000
 
-## Troubleshooting
-- `Cannot reach Ollama`: open the Ollama desktop app, then check `http://127.0.0.1:11434/api/tags`.
-- `model missing`: run `ollama list`, then pull the model configured in `app.py`.
-- `ModuleNotFoundError`: activate `.venv` and run `pip install -r requirements.txt`.
+## 🔐 Privacy and Security
+
+HELIX is being designed with a local-first approach.
+
+- The initial AI model runs locally through Ollama.
+- The initial database is stored locally using SQLite.
+- The development server is intended to listen on localhost.
+- API keys, credentials, private messages, and personal data must never be committed to the public repository.
+
+External integrations will be added carefully, with authentication and user approval where appropriate.
+
+## 🗺️ Development Roadmap
+
+| Phase | Planned Work | Status |
+|---|---|---|
+| Phase 1 | Local AI foundation | In progress |
+| Phase 2 | WhatsApp integration | Planned |
+| Phase 3 | Advanced memory and retrieval | Planned |
+| Phase 4 | Tasks and reminders | Planned |
+| Phase 5 | Voice interaction | Planned |
+| Phase 6 | Gmail and Calendar integration | Planned |
+| Phase 7 | Autonomous workflows | Planned |
+
+## 🤝 Contributing
+
+HELIX is an open-source learning and development project. Suggestions, bug reports, and contributions are welcome.
+
+If you want to contribute:
+
+1. Fork the repository.
+2. Create a feature branch.
+3. Make your changes.
+4. Submit a pull request.
+
+## 📜 License
+
+HELIX is licensed under the MIT License.
+See the [LICENSE](LICENSE) file for details.
+
+---
+
+**HELIX — Built from scratch, one feature at a time.**
+
+*This repository documents the development journey, including experiments, improvements, and lessons learned.*
