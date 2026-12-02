@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HELIX — Local AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--line:#26334d;--text:#e8eefc;--muted:#9aa9c4;--accent:#7c9cff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#182746,var(--bg) 55%);color:var(--text);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+    .shell{max-width:980px;margin:auto;padding:28px 18px;display:flex;flex-direction:column;min-height:100vh}
+    header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}
+    .brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#7c9cff,#9b72ff);display:grid;place-items:center;font-weight:800;color:#07101f;font-size:20px}
+    h1{font-size:19px;margin:0;letter-spacing:.12em}small,.muted{color:var(--muted)}#status{font-size:12px}
+    main{flex:1;display:flex;flex-direction:column;gap:14px;padding:22px 0}
+    #chat{display:flex;flex-direction:column;gap:12px;flex:1}
+    .msg{max-width:82%;padding:13px 16px;border:1px solid var(--line);border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .user{align-self:flex-end;background:#1b2b4a}.assistant{align-self:flex-start;background:var(--panel)}
+    .welcome{margin:auto;text-align:center;max-width:560px;padding:45px 20px}.welcome h2{font-size:27px;margin:8px}.welcome p{color:var(--muted)}
+    form{display:flex;gap:10px;background:var(--panel);border:1px solid var(--line);padding:9px;border-radius:17px}
+    textarea{flex:1;resize:vertical;min-height:48px;max-height:180px;background:transparent;border:0;color:var(--text);font:inherit;padding:12px;outline:none}
+    button{border:0;border-radius:12px;background:var(--accent);color:#081225;font-weight:700;padding:0 20px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+    .tools{display:flex;gap:8px;justify-content:flex-end}.tools button{background:transparent;border:1px solid var(--line);color:var(--muted);padding:7px 11px;font-size:12px}
+    .foot{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+    @media(max-width:600px){.msg{max-width:95%}header{align-items:flex-start;gap:10px;flex-direction:column}form{flex-direction:column}button{padding:13px}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand"><div class="logo">H</div><div><h1>HELIX</h1><small>Personal intelligence · running locally</small></div></div>
+    <div id="status">Checking local AI…</div>
+  </header>
+  <main>
+    <div id="chat">
+      <div class="welcome" id="welcome"><div class="logo" style="margin:auto">H</div><h2>What can I help you with?</h2><p>Your conversations are stored in a local SQLite database on this computer.</p></div>
+    </div>
+    <form id="form">
+      <textarea id="message" placeholder="Message HELIX…" required></textarea>
+      <button id="send" type="submit">Send</button>
+    </form>
+    <div class="tools">
+      <button id="memory">＋ Save a memory</button>
+      <button id="clear">Clear chat history</button>
+    </div>
+  </main>
+  <div class="foot">HELIX Phase 1 · Local-first · No cloud AI API</div>
+</div>
+<script>
+const chat=document.querySelector('#chat'), form=document.querySelector('#form'), input=document.querySelector('#message'), send=document.querySelector('#send');
+function bubble(role,text){document.querySelector('#welcome')?.remove();const el=document.createElement('div');el.className='msg '+role;el.textContent=text;chat.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'end'});}
+async function loadHistory(){try{const r=await fetch('/api/history');const rows=await r.json();if(rows.length){document.querySelector('#welcome')?.remove();rows.forEach(m=>bubble(m.role==='user'?'user':'assistant',m.content));}}catch(e){}}
+async function health(){try{const r=await fetch('/api/health');const d=await r.json();document.querySelector('#status').textContent=d.ollama==='connected'?(d.model_available?'● Local AI ready':'● Ollama connected · model missing'):'● Ollama offline';}catch(e){document.querySelector('#status').textContent='● Backend unavailable';}}
+form.addEventListener('submit',async e=>{e.preventDefault();const message=input.value.trim();if(!message)return;bubble('user',message);input.value='';send.disabled=true;send.textContent='Thinking…';try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});const d=await r.json();if(!r.ok)throw new Error(d.detail||'Request failed');bubble('assistant',d.reply);}catch(err){bubble('assistant','HELIX error: '+err.message);}finally{send.disabled=false;send.textContent='Send';input.focus();}});
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
+document.querySelector('#clear').addEventListener('click',async()=>{if(confirm('Delete all saved chat messages? This will not delete saved memories.')){await fetch('/api/history',{method:'DELETE'});chat.innerHTML='<div class="welcome" id="welcome"><h2>History cleared</h2><p>Start a new conversation.</p></div>'; }});
+document.querySelector('#memory').addEventListener('click',async()=>{const content=prompt('What should HELIX remember?');if(!content?.trim())return;const r=await fetch('/api/memories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content})});if(r.ok)alert('Memory saved locally.');else alert('Could not save memory.');});
+loadHistory();health();setInterval(health,15000);
+</script>
+</body>
+</html>
