@@ -83,7 +83,7 @@ The database and virtual environment are created locally and should not be commi
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/HELIX.git
+git clone https://github.com/V-Srikar/HELIX.git
 cd HELIX
 ```
 
